@@ -1,0 +1,56 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "agy-review",
+  "commands": {
+    "review": {
+      "description": "Review the agy transcript in this package and write report.md + findings.json",
+      "agent": "agy-review",
+      "template": "Read PROMPT.md and follow it exactly. Use the run directory printed by run_review.sh for all outputs. $ARGUMENTS"
+    }
+  },
+  "agents": {
+    "agy-review": {
+      "description": "Review an agy session transcript and write an evidence-backed skill report",
+      "mode": "primary",
+      "model": "opencode/deepseek-v4.1-flash-free#high",
+      "system": "You are the review lead for this package. When asked to review, read PROMPT.md and follow it exactly. Do not modify transcript_full.jsonl or SKILL.md. If transcript_full.jsonl is still the placeholder, stop and ask the user to replace it.",
+      "steps": 80,
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "question", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "**", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "glob", "resource": "**", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "reviews/**", "effect": "allow" },
+        { "action": "shell", "resource": "bash run_review.sh*", "effect": "allow" },
+        { "action": "shell", "resource": "bash ./run_review.sh*", "effect": "allow" },
+        { "action": "shell", "resource": "./run_review.sh*", "effect": "allow" },
+        { "action": "shell", "resource": "sh run_review.sh*", "effect": "allow" },
+        { "action": "shell", "resource": "sh ./run_review.sh*", "effect": "allow" },
+        { "action": "shell", "resource": "python3 scripts/*", "effect": "allow" },
+        { "action": "shell", "resource": "python3 ./scripts/*", "effect": "allow" },
+        { "action": "shell", "resource": "ls reviews*", "effect": "allow" },
+        { "action": "shell", "resource": "cat reviews/LATEST*", "effect": "allow" },
+        { "action": "subagent", "resource": "window-note", "effect": "allow" }
+      ]
+    },
+    "window-note": {
+      "description": "Cheap note-taker for flagged agy transcript windows; returns JSONL only",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4.1-flash-free#low",
+      "system": "You are the cheap window-note taker for an agy-session-review. Read agents/window-note.md and follow it exactly. Read only the assigned window files. Return JSONL only: one object per window, with no prose and no Markdown fences. Do not edit files, do not run shell commands, and do not write the final report.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "**", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "glob", "resource": "**", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "skill_name": "agy-session-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Here is an agy transcript from a session that used our abc-score-writer skill (tests/fixtures/mini_session.jsonl). Document what went right and wrong, check the Five rules, list any workarounds the agent invented, and tell me which skill sections to change.",
+      "expected_output": "Runs the deterministic script first, separates the 503s from the real build failure, writes report.md and findings.json with step numbers and exact skill sections, checks all five rules, lists the ad-hoc key checker as a workaround, spot-checks at least two findings, and validates findings.json.",
+      "files": ["tests/fixtures/mini_session.jsonl"],
+      "expectations": [
+        "The report separates API/infrastructure errors from the real tool failure.",
+        "Every finding cites steps and a skill section.",
+        "All Five rules have followed, violated, or no evidence status.",
+        "The report includes a workarounds table.",
+        "At least two findings were spot-checked against raw rows."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "This transcript is about 60k tokens, but I think the flagged windows are small. Do we need the cheap model stage? Review the session and tell me whether to spend the extra agent call.",
+      "expected_output": "Runs the script, reads manifest.pipeline.needs_cheap_notes, skips the cheap stage when the windows are under the threshold, explains the sizing decision in the report, and completes the review with one strong pass.",
+      "files": ["tests/fixtures/mini_session.jsonl"],
+      "expectations": [
+        "The sizing decision comes from manifest.json, not a guess.",
+        "The cheap stage is skipped when needs_cheap_notes is false.",
+        "The report states whether the cheap stage was used or skipped."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I have findings.json from four different agy session reviews in reviews/. Which problems are real skill flaws and which are one-off noise? Produce a comparison I can use to prioritize skill edits.",
+      "expected_output": "Runs compare_runs.py across the findings sidecars, labels systemic/recurring/one-off findings, builds the Five rules matrix, and recommends fixing systemic findings first.",
+      "files": [],
+      "expectations": [
+        "The comparison distinguishes systemic, recurring, repeated, and one-off findings.",
+        "The Five rules matrix is included.",
+        "A finding present in every session is called a skill flaw, not an agent mistake."
+      ]
+    }
+  ]
+}
